@@ -1,39 +1,48 @@
-# TB detection on chest X-rays
+# Tuberculosis detection on chest X-rays
 
-Refer to the website (github page).
+Finding TB lesions in chest X-rays, and testing whether the result survives
+contact with data from other hospitals.
 
-Trying to improve tuberculosis detection. Right now I'm just seeing what works
-and what doesn't.
+The short version: a **lesion detector transfers across datasets where an
+image-level classifier collapses to chance**. The classifier appeared to score
+1.000 in-domain, but it was reading which folder an image came from rather than
+the disease. The detector, trained only on positive images, never had that
+shortcut available — and it holds up on three external sources it has never seen.
 
-Data: [TBX11K](https://github.com/yun-liu/Tuberculosis) (CC BY 4.0). Not in this
-repo — download it and put it at `data/TBX11K/`.
+Numbers and caveats: [`RESULTS.md`](RESULTS.md).
+Full write-up: [`Ishan_PS2_thesis_report.docx`](Ishan_PS2_thesis_report.docx).
 
 ## Layout
 
-- `yolo_common/` — shared code (data prep, splits, training, metrics).
-- `yolo_experiments/` — one script per experiment, results saved per run.
-- `RESULTS.md` — what each run found, in order.
-- `ideas.md` — parked ideas / future directions.
-- `docs/` — the project page.
+    source_code/   the harness — common/, yolo/, torchvision/
+    cp_exp/        synthetic copy-paste (closed, negative)
+    kaggle/        remote training scripts for runs a 6 GB card can't do
+    docs/          dataset survey, method notes, literature, full results log
+    outputs.ipynb  figures and tables
 
-## Run an experiment
+## Data
+
+[TBX11K](https://github.com/yun-liu/Tuberculosis) (CC BY 4.0) — 11,200 chest
+X-rays, 799 of them carrying TB lesion boxes. Not in this repo: download it and
+put it at `data/TBX11K/`.
+
+That 799 is the whole story. Every modelling lever we tried — resolution,
+capacity, architecture family, pretraining chain, synthetic augmentation — is
+exhausted, and the binding constraint is recall on a small number of labelled
+positives, not the model.
+
+## Running an experiment
 
 ```bash
-python yolo_experiments/exp1_yolo_baseline.py --imgsz 512        # plain baseline
-python yolo_experiments/exp2_negatives.py     --imgsz 512 --batch 16   # + negatives
+python source_code/yolo/exp1_yolo_baseline.py --imgsz 512
+python source_code/torchvision/retinanet.py --epochs 40
+
+TB_SMOKE=1 python source_code/yolo/exp1_yolo_baseline.py   # plumbing check, CPU
 ```
 
-Most settings are env vars or flags (epochs, batch, model, etc.) — see the
-script docstrings.
+`TB_SMOKE=1` runs the entire path — data prep, frozen split, training, sealed
+evaluation, metrics — on a tiny subset in a couple of minutes. Use it to check
+wiring before committing a GPU.
 
-## Status
-
-YOLO detection baseline is **locked**: VinDr-init + mosaic_mixup + full fine-tune
-@ 512 = Active mAP50 0.745 on the sealed test. Model size, resolution, and
-inference tricks are all exhausted — the wall is data (799 TB images), not the
-model. Next: the two-stage **classifier → detector** pipeline. See `RESULTS.md`.
-
-## Future ideas
-
-Parked ideas and future directions live in [`ideas.md`](ideas.md) — augmentation,
-preprocessing, and pipeline-topology (how to stage detectors and classifiers).
+See [`source_code/README.md`](source_code/README.md) for the import convention and
+the two invariants worth knowing before changing anything.

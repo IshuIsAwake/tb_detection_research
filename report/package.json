@@ -1,8 +1,0 @@
-{
-  "name": "tb-thesis-report",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Builds thesis_draft.docx from build_docx.js. Run: npm install && node build_docx.js",
-  "scripts": { "build": "node build_docx.js" },
-  "dependencies": { "docx": "^9.0.0" }
-}

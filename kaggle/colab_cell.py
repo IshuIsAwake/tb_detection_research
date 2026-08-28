@@ -11,7 +11,7 @@
 # same cell and it RESUMES from last.pt (or SKIPs a finished job).
 #
 # Eval stays LOCAL: download each best.pt and score with
-# yolo_experiments/eval_weights.py (byte-identical to exp1-6). Do NOT eval here.
+# source_code/yolo/eval_weights.py (byte-identical to exp1-6). Do NOT eval here.
 #
 # ── per-account setup ─────────────────────────────────────────────────────────
 # Account A → SEED = 0   |   Account B → SEED = 1   |   Account C → SEED = 2
@@ -78,5 +78,5 @@ for aug, seed in JOBS:
 print("\nAll jobs for this account finished. Download from Drive:")
 print(f"  {RUNS}/tbx_{INIT}_*_{IMGSZ}_b16_s{SEED}/weights/best.pt")
 print("Then eval LOCALLY (do NOT eval on Colab):")
-print(f"  python yolo_experiments/eval_weights.py --weights <best.pt> --imgsz {IMGSZ} "
+print(f"  python source_code/yolo/eval_weights.py --weights <best.pt> --imgsz {IMGSZ} "
       "--name <run_name>")

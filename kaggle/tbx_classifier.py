@@ -66,7 +66,7 @@ import torch.nn as nn
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
-# ── SELF-CONTAINED BY DESIGN — no yolo_common import ──────────────────────────
+# ── SELF-CONTAINED BY DESIGN — no source_code import ─────────────────────────
 # Every other script in kaggle/ stands alone (vindr_retinanet.py only inserts its
 # own dir), because a Kaggle cell is usually `%%writefile` + run, with no repo
 # attached. So this file reads the two things it needs — the FROZEN splits.json
@@ -78,12 +78,12 @@ from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 #
 # ⚠ The duplication of class_signatures() below is deliberate and is the one
 #   place the repo's no-copy-paste rule is knowingly broken. Keep it a faithful
-#   copy of yolo_common/convert.py::class_signatures — same {0,1} → active /
+#   copy of source_code/common/convert.py::class_signatures — same {0,1} → active /
 #   obsolete / both mapping, driven by the same COCO category ids.
 DATA_ROOT = Path(os.environ.get("TB_DATA_ROOT", "data/TBX11K"))
 SPLITS_JSON = Path(os.environ.get(
     "TB_SPLITS_JSON", os.environ.get("TB_GEN_ROOT", "yolo_datasets") + "/splits.json"))
-RESULTS_ROOT = Path(os.environ.get("TB_RESULTS_ROOT", "yolo_experiments/results"))
+RESULTS_ROOT = Path(os.environ.get("TB_RESULTS_ROOT", "source_code/results"))
 ANN_JSON = DATA_ROOT / "annotations" / "json" / "TBX11K_trainval_only_tb.json"
 SEED = int(os.environ.get("SEED", "0"))
 SMOKE = os.environ.get("TB_SMOKE") == "1"
@@ -95,7 +95,7 @@ CLASSES = ["healthy", "sick_non_tb", "active", "obsolete"]
 def load_split() -> dict:
     """The FROZEN split — loaded, never rebuilt.
 
-    ⚠⚠ Rebuilding does NOT reproduce it. yolo_common/splits.py seeds its shuffle
+    ⚠⚠ Rebuilding does NOT reproduce it. source_code/common/splits.py seeds its shuffle
     with hash(sig), and Python randomises string hashing per process, so a
     rebuild deals a DIFFERENT sealed test set — TB images sealed on the dev box
     would become training data here. There is no build path in this file at all;
@@ -115,7 +115,7 @@ def class_signatures() -> dict[str, str]:
 
     ⚠ The COCO JSON is the box-coord/label source of truth, NOT the VOC XML
     (the XML is at original clinical resolution ~2840px). Faithful copy of
-    yolo_common/convert.py::class_signatures."""
+    source_code/common/convert.py::class_signatures."""
     if not ANN_JSON.exists():
         raise SystemExit(f"COCO annotations not found at {ANN_JSON} — check TB_DATA_ROOT")
     coco = json.loads(ANN_JSON.read_text())

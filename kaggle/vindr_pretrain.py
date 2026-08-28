@@ -5,10 +5,10 @@ WHY: produce a domain-matched backbone (vindr_best.pt) to initialise the
 TBX11K detector via the harness MODEL= flag (zero harness change). The output
 we care about is the *weights*, NOT VinDr mAP — see the notes below.
 
-This is SELF-CONTAINED on purpose: it does not import yolo_common (that package
+This is SELF-CONTAINED on purpose: it does not import source_code/common (that package
 isn't available on Kaggle). It mirrors two locked decisions from exp1-4:
   - architecture = yolov8n  (MUST match downstream or weights won't load)
-  - augmentation = our "mosaic" finalist  (exact values from yolo_common/aug.py)
+  - augmentation = our "mosaic" finalist  (exact values from source_code/common/aug.py)
 
 RESOLUTION-PORTABLE: IMGSZ is an env knob and the run name carries it, so the
 SAME script makes both backbones — IMGSZ=512 (default, for the 512 TBX11K runs)
@@ -87,7 +87,7 @@ VINDR_CLASSES = [
 ]
 NO_FINDING_ID = 14
 
-# Our augmentation levels, copied EXACTLY from yolo_common/aug.py.
+# Our augmentation levels, copied EXACTLY from source_code/common/aug.py.
 # hsv_* = 0 (X-ray intensity is diagnostic), geometry only + mosaic; close_mosaic
 # turns mosaic off for the last epochs so training ends on real images.
 # NOTE: aug barely moves a *pretrain* backbone (the downstream fine-tune aug is

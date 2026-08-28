@@ -3,16 +3,16 @@ tbx_train.py — Self-contained TBX11K detector TRAINING on Kaggle / Colab.
 
 WHY: the local 6 GB card can't train 1024@16 (or yolov8s). This offloads the
 *training* to a 2×T4 (Kaggle) or a Colab GPU and emits best.pt. The SEALED-TEST
-EVAL STAYS LOCAL — run yolo_common/metrics.py on the downloaded best.pt so every
+EVAL STAYS LOCAL — run source_code/common/metrics.py on the downloaded best.pt so every
 number is byte-identical to exp1-6 and directly comparable. This script does NOT
 evaluate; it only trains.
 
-SELF-CONTAINED on purpose (yolo_common isn't on Kaggle). It mirrors the harness
+SELF-CONTAINED on purpose (source_code/common isn't on Kaggle). It mirrors the harness
 exactly where it matters:
   - uses the FROZEN splits.json you upload — never regenerates a split.
   - positives-only train/val tree (the locked detector rule; negatives are the
     classifier's job — see exp2).
-  - aug = mosaic / mosaic_mixup copied verbatim from yolo_common/aug.py.
+  - aug = mosaic / mosaic_mixup copied verbatim from source_code/common/aug.py.
   - class map 0=ActiveTuberculosis, 1=ObsoletePulmonaryTuberculosis.
 The tree mirrors materialise(): images/{train,val} + labels/{train,val} so
 Ultralytics' images->labels path inference resolves.
@@ -74,7 +74,7 @@ DATA_DIR   = WORK_ROOT / "tbx_yolo"                   # materialised positives-o
 
 CLASS_NAMES = ["ActiveTuberculosis", "ObsoletePulmonaryTuberculosis"]
 
-# Aug levels — copied EXACTLY from yolo_common/aug.py (mosaic finalist + mixup).
+# Aug levels — copied EXACTLY from source_code/common/aug.py (mosaic finalist + mixup).
 _GEO = dict(hsv_h=0.0, hsv_s=0.0, hsv_v=0.0, degrees=10.0, translate=0.1, scale=0.5,
             shear=0.0, perspective=0.0, flipud=0.0, fliplr=0.5,
             mosaic=0.0, mixup=0.0, copy_paste=0.0, erasing=0.0)
@@ -183,7 +183,7 @@ def train(yaml_path: Path):
     (PROJECT / run_name / "DONE").write_text("ok\n")   # completion sentinel (Colab skip/resume logic)
     print(f"\nDONE. Weights: {best}")
     print("Download best.pt, then EVAL LOCALLY on the sealed test (do NOT eval here):")
-    print(f"  python yolo_experiments/eval_weights.py --weights <best.pt> --imgsz {IMGSZ} "
+    print(f"  python source_code/yolo/eval_weights.py --weights <best.pt> --imgsz {IMGSZ} "
           f"--name {run_name}")
 
 

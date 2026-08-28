@@ -2,155 +2,65 @@
 byol_pretrain.py — Self-supervised (BYOL) pretrain of the YOLOv8n BACKBONE on
                    unlabeled chest X-rays (Kaggle, NIH ChestX-ray14).
 
-WHY
----
-The TBX11K detector is data-limited: 799 labelled TB positives, and the wall is
-RECALL. Every in-model and synthetic-augmentation lever has closed (resolution,
-capacity, TTA, batch, all three copy-paste axes). The literature (and our own
-copy-paste result) says generative synthesis cannot manufacture new clinical
-variance beyond a duplicate-real baseline. The one lever that adds REAL
-information is the huge pool of UNLABELLED in-domain chest X-rays we don't use.
+The detector is data-limited at 799 labelled positives and the wall is recall.
+Every in-model and synthetic lever has closed, so the one remaining source of
+REAL information is the pool of unlabelled in-domain chest X-rays. BYOL is
+non-contrastive: an online net predicts a slow EMA target's embedding of a second
+augmented view of the same image. No negatives, no labels.
 
-BYOL (Bootstrap Your Own Latent) is a non-contrastive SSL method: an online net
-predicts a slow EMA "target" net's embedding of a second augmented view of the
-SAME image. No negatives, no labels — only images. We pretrain the YOLOv8n
-backbone here, then load it as the TBX11K detector init (see
-../yolo_experiments/exp11_byol_init.py) exactly like the VinDr supervised
-backbone (weights/pretrain/vindr_supervised_best.pt). The clean headline is a
-3-way INIT ablation on the frozen split:
-    COCO-init 0.726  ·  VinDr (supervised transfer) 0.745  ·  BYOL (this, SSL)
+Output is a yolov8n-loadable .pt whose backbone is BYOL-adapted (neck/head stay
+at COCO), so it drops straight into YOLO(path) as a detector init — feeding the
+3-way ablation COCO 0.726 · VinDr 0.745 · BYOL (this).
 
-The output we KEEP is a yolov8n-loadable `.pt` whose backbone is BYOL-adapted;
-the neck/head stay at their COCO values so it drops straight into `YOLO(path)`.
+SELF-CONTAINED on purpose — Kaggle has no repo attached. The one non-negotiable
+invariant: the architecture MUST stay yolov8n or the backbone will not transfer.
 
-SELF-CONTAINED on purpose (does NOT import yolo_common — unavailable on Kaggle),
-mirroring kaggle/vindr_pretrain.py. The ONE non-negotiable invariant: the
-architecture MUST stay yolov8n, or the backbone weights won't transfer.
+DESIGN
+    encoder      the real yolov8n backbone (model[0:10], Conv..SPPF) + avgpool.
+                 Same nn.Module objects as the detector, so saving the detector
+                 saves the trained backbone.
+    input        raw [0,1], NO ImageNet mean/std — Ultralytics feeds [0,1], and a
+                 mismatch shifts the input distribution at fine-tune time.
+    augs         RRC + h-flip + blur + mild brightness/contrast + light solarize.
+                 No hue/saturation (grayscale — the MoCo-CXR lesson) and no
+                 vertical flip or heavy rotation (a chest film is upright).
+    SSL_IMGSZ    512 by default to match the detector; 224 blurs exactly the fine
+                 opacities this is meant to teach. Drop to 256/384 only for the
+                 112k run, where it is a feasibility call.
+    AMP          ON — this is pretraining, not the deterministic detection floor.
 
-DESIGN NOTES (each is a decision, not an accident)
--------------------------------------------------
-- ENCODER = the actual yolov8n backbone (DetectionModel.model[0:10], modules
-  Conv..SPPF, all `from=-1` so they run as a plain Sequential) + global avg pool.
-  These are the SAME nn.Module objects living inside the full detector, so after
-  training we save the whole detector and the backbone is already updated.
-- INPUT REGIME = raw [0,1] (ToTensor), NO ImageNet mean/std. Ultralytics feeds
-  the backbone [0,1] tensors, so SSL must match or fine-tuning sees a shifted
-  input distribution.
-- CXR-AWARE AUGS. hue/saturation are meaningless on grayscale (the MoCo-CXR
-  lesson); we use random-resized-crop + h-flip + gaussian blur + mild
-  brightness/contrast + (light) solarize, in the standard BYOL asymmetric pair.
-  No vertical flip / heavy rotation — a chest film has a fixed upright pose.
-- SSL_IMGSZ default 512 — MATCHES the detector. The conv backbone would transfer
-  from 224 (ImageNet-style), but TB's wall is small/medium-lesion recall, and
-  downsampling CXRs to 224 during SSL blurs exactly the fine opacities this
-  pretraining is meant to teach. Matching 512 also removes a resolution-shift
-  confound so the BYOL-init ablation is a PURE init comparison. Cost is ~5× the
-  pixels of 224 → for the huge 112k FOUNDATION run, drop SSL_IMGSZ=256/384 for
-  feasibility (the later VinDr@512 + TBX@512 stages re-introduce the fine scale);
-  keep 512 for the smaller in-domain runs where it's cheap. Blur kernel auto-scales.
-- AMP ON here (speed) — this is pretraining, NOT the deterministic detection
-  floor where AMP is a confound. Seeded, but not bit-exact by design.
-- COLLAPSE GUARD: BYOL's known failure is representation collapse. We log the
-  mean per-dim std of the L2-normalised online projections (`emb_std`/`p_std`)
-  each epoch; if it trends to ~0 the run has collapsed. Healthy for 256-d is
-  ~1/sqrt(256) = 0.0625, and an untrained-encoder reference is measured at step 0.
-  ⚠ Read `p_std`, NEVER the raw `z_enc_std`: the collapse is DIRECTIONAL (the
-  encoder learns c(x)·v, one direction with a per-image magnitude), so the raw
-  encoder spread EXPLODES while every normalised embedding converges to a point.
-  Judging on z_enc_std reports a dying run as healthy — that mistake was made once.
-- WHY THE 112k RUN COLLAPSED (probe, 2026-07-27; see yolo_experiments/byol_probe.py):
-  the target-BN deviation, i.e. TARGET_BN_MODE. NOT the hyperparameters — arm A2
-  (LR 1e-3→3e-4 plus grad clipping) still collapsed, so "raise LR-warmup" was the
-  wrong instinct. The default is now `train`; VICReg (OBJECTIVE=vicreg) held at 122%
-  in the same probe and is the pre-committed fallback if BYOL ever collapses again.
+⚠ COLLAPSE IS THE KNOWN FAILURE. Judge it on `p_std` (healthy for 256-d is
+  1/sqrt(256) = 0.0625), NEVER on raw `z_enc_std`. The collapse is DIRECTIONAL —
+  the encoder learns one direction with a per-image magnitude, so raw encoder
+  spread EXPLODES while every normalised embedding converges to a point. Judging
+  on z_enc_std reports a dying run as healthy; that mistake was made once.
+⚠ The 112k collapse was TARGET_BN_MODE, not hyperparameters — arm A2 (lower LR +
+  clipping) still collapsed. Default is now `train`. VICReg (OBJECTIVE=vicreg) is
+  the pre-committed fallback. See source_code/torchvision/byol_probe.py.
+⛔ MULTI_GPU=1 LEAKS ~1 MB/step of host RAM (DataParallel re-replicates the module
+   every forward) and OOM-kills the 112k run near epoch 16 — and it buys ZERO
+   speedup at yolov8n batch 64 (22.7 s/epoch either way). Run single-GPU. To use
+   both T4s, launch two independent single-GPU jobs. If you ever genuinely need
+   one job on two cards, use DistributedDataParallel, never DataParallel.
+⚠ VinDr→BYOL should REFINE, not relearn — use LR=3e-4 EPOCHS=40 or the
+  box-agnostic objective washes out the supervised features.
 
-INIT SOURCE (MODEL= — this is the "start BYOL from tuned weights" option)
--------------------------------------------------------------------------
-  MODEL=yolov8n.pt                              → BYOL-from-COCO  (SSL alone; the
-                                                   clean "what does in-domain SSL add"
-                                                   baseline vs COCO 0.726)
-  MODEL=weights/pretrain/vindr_supervised_best.pt → VinDr→BYOL (supervised domain
-                                                   pretrain THEN self-supervised
-                                                   refinement — the best shot at
-                                                   beating VinDr's 0.745; tests
-                                                   whether SSL COMPOUNDS on an
-                                                   already-tuned prior).
-  The init source is stamped into the output filename (…_from{coco|vindr}_…), so the
-  two variants never collide and exp11 can pick either with --model.
-  ⚠ VinDr→BYOL should REFINE, not relearn: use a GENTLER LR and FEWER epochs
-    (e.g. LR=3e-4 EPOCHS=40) so the box-agnostic BYOL objective doesn't wash out the
-    supervised VinDr features (catastrophic forgetting). Attach vindr_supervised_best.pt
-    to the Kaggle notebook (upload it as a private dataset) so MODEL= can find it.
+KNOBS (env vars)
+    MODEL=yolov8n.pt | weights/pretrain/vindr_supervised_best.pt
+                    init source, stamped into the output filename
+    N_IMAGES=40000 EPOCHS=60      scoped PoC that finishes in-window
+    N_IMAGES=0     EPOCHS=200     full 112k foundation run
+    PRECACHE=1      resize the corpus once to fast local disk (~78 → ~7 min/epoch).
+                    /kaggle/working does NOT persist, so a new session re-caches.
+    GPU_AUG=1       aug batched on GPU via kornia; moves the bottleneck off
+                    Kaggle's 4 slow cores (~75 → ~10 min/epoch on 112k)
+    SAVE_EVERY=5 / RESUME=<state.pt>   survive the 12 h session limit
+    MEM_EVERY / TRACEMALLOC            host-RAM leak bisection
+    SMOKE=1         2 epochs, 64 imgs, no GPU — proves the wiring
 
-2×T4 + MULTI-SESSION (Kaggle gives two T4s and 12h/session, ~30h/week)
----------------------------------------------------------------------
-  ⚠ MULTI_GPU=1 (DataParallel) HAS A HOST-RAM LEAK — do NOT use it. An isolation matrix
-    (2026-07-26, N_IMAGES=4000 toggling GPU_AUG × MULTI_GPU) proved nn.DataParallel leaks
-    ~1 MB/step of host RAM (it re-replicates the whole module every forward), which OOM-kills
-    the 112k run at epoch ~16. Single-GPU is dead-flat. AND for yolov8n @ batch 64 DP gives
-    ~ZERO speedup (its scatter/gather overhead cancels the 2-GPU gain: 22.7 s/epoch single-GPU
-    == 22.7 s/epoch DP on the probe). So:
-  → Run SINGLE-GPU (MULTI_GPU=0, the default). No leak, same speed; batch 64 fits one T4 (~3.6 G).
-  → To USE both T4s: launch TWO independent single-GPU jobs (DEVICE=cuda:0 and DEVICE=cuda:1) —
-    e.g. different init sources / seeds — full 2× throughput, zero DP overhead, zero leak.
-  → If you ever truly need one job across both cards, use DistributedDataParallel (persistent
-    per-GPU replicas → no per-forward re-replicate → no leak), NOT DataParallel. Not needed here.
-  SAVE_EVERY=5 → every 5 epochs write a resumable `<out>_<src>_state.pt` (optimizer
-                 + target + epoch/step) AND a loadable `<out>_<src>_latest.pt`.
-  RESUME=/kaggle/working/byol_yolov8n_coco_state.pt  → continue a run in the NEXT
-                 session exactly where it stopped. Re-attach the previous session's output.
-  Single-T4, 512/112k is ~11 min/epoch → size EPOCHS to fit a 12h session (or RESUME across).
-
-GPU_AUG (the REAL throughput fix — Kaggle only gives 4 slow CPU cores)
----------------------------------------------------------------------
-  GPU_AUG=1  → the CPU workers do ONLY decode+resize (cheap); all the random aug
-               (crop/flip/jitter/blur) runs BATCHED ON THE GPU via kornia, under
-               no_grad (random, NOT learnable). This moves the bottleneck off the
-               4 saturated cores onto the idle GPUs → ~75 → ~10 min/epoch on 112k.
-               Needs `pip install kornia`. Pair with PRECACHE so decode is cheap too.
-  GPU_BASE=768 (default = CACHE_SIZE) → size the loader returns; the GPU RRC then
-               crops to SSL_IMGSZ (512). 768 base is fully quality-neutral.
-
-PRECACHE (the throughput unlock — Kaggle's dataset mount is slow to read)
-------------------------------------------------------------------------
-  PRECACHE=1  → before training, resize the whole corpus ONCE to CACHE_SIZE and
-                write it to fast local disk (WORK_ROOT/cxr_cache_<size>), then read
-                from there. Costs ~one slow pass up front (threaded), then every
-                epoch is compute-bound instead of mount-bound (~78 → ~6-8 min/epoch
-                on 112k). Idempotent: a resumed session re-uses whatever's cached.
-  CACHE_SIZE=512  → cache resolution. 512 slightly upsamples the strongest crops
-                (immaterial for SSL on a proxy corpus); 768 is fully quality-neutral.
-  Note: the cache lives in /kaggle/working, which does NOT persist across sessions —
-  a new session re-runs the (threaded, ~15-20 min) precache before training.
-
-SCOPE KNOBS (the plan runs BOTH in parallel)
---------------------------------------------
-  N_IMAGES=40000  EPOCHS=60   → the scoped PoC that FINISHES in-window
-  N_IMAGES=0      EPOCHS=200  → the full 112k foundation run (0 = use all)
-
-LEAK ISOLATION (diagnosing the ~epoch-16 host-OOM — a monotonic ~1 MB/step main-proc leak)
-------------------------------------------------------------------------------------------
-  mem_report() now also prints sysRAM=used/total (from /proc/meminfo) — TOTAL RAM over every
-  process incl. the DataLoader workers, so a worker-side leak (invisible to /proc/self hostRSS)
-  still shows. MEM_EVERY=20 prints RSS+sysRAM every N steps → read the intra-epoch slope directly.
-  Fast bisect on a small corpus so epochs are ~20-30 s and the slope shows in 2-3 epochs:
-    N_IMAGES=4000 EPOCHS=6 BATCH=64 PRECACHE=1 CACHE_SIZE=512 MEM_EVERY=20
-  toggling ONE variable at a time — the config where the per-step slope goes FLAT is the culprit:
-    A  GPU_AUG=1 MULTI_GPU=1  → reproduce the leak on the subset (baseline)
-    B  GPU_AUG=0 MULTI_GPU=1  → flat ⇒ kornia GPU-aug is the leak
-    C  GPU_AUG=1 MULTI_GPU=0  → flat ⇒ nn.DataParallel is the leak
-  TRACEMALLOC=1 additionally prints the top Python allocation sites each epoch (Python-only —
-  won't see C/CUDA/kornia-C++ allocations, so treat a flat tracemalloc as inconclusive, not clean).
-
-RUN (Kaggle Notebook, GPU T4, Internet ON first run so YOLO can fetch yolov8n.pt)
---------------------------------------------------------------------------------
-  1. Add data: NIH "nih-chest-xrays/data" (attaches under /kaggle/input).
-  2. One cell:  %run byol_pretrain.py        (or paste this file into a cell)
-  3. Knobs are env vars — set them in a cell before %run, e.g.:
-        import os; os.environ["N_IMAGES"]="40000"; os.environ["EPOCHS"]="60"
-  4. Output: /kaggle/working/<OUT_NAME>.pt  → download → drop into the repo at
-     weights/pretrain/  and point exp11 at it.
-  PLUMBING (no GPU, tiny, proves the wiring): SMOKE=1  (2 epochs, 64 imgs).
+RUN: attach NIH "nih-chest-xrays/data", set env in a cell, then
+`%run byol_pretrain.py`. Download /kaggle/working/<OUT_NAME>.pt into
+weights/pretrain/ and point exp11 at it.
 """
 
 from __future__ import annotations
@@ -174,7 +84,7 @@ import torch.nn.functional as F
 # resnet50 — the ResNet-50 trunk out of torchvision's COCO-detection RetinaNet.
 #            23.5M params / 2048-d = BYOL's REFERENCE configuration exactly, and the
 #            same scaffolding BarlowTwins-CXR used successfully on this very corpus
-#            (NIH 112k -> VinDr -> detection). Feeds yolo_common/tv_detect.py.
+#            (NIH 112k -> VinDr -> detection). Feeds source_code/torchvision/tv_detect.py.
 ARCH = os.environ.get("ARCH", "yolov8n").lower()
 if ARCH not in ("yolov8n", "resnet50"):
     raise SystemExit(f"ARCH must be yolov8n|resnet50, got {ARCH!r}")
@@ -234,7 +144,7 @@ TRACEMALLOC = os.environ.get("TRACEMALLOC", "0") == "1"  # per-epoch top Python 
 # and every default reproduced the shipped behaviour while the probe was pending.
 # The probe has now run (2026-07-27) and named the cause, so ONE default has moved:
 # TARGET_BN_MODE. The rest still reproduce the old script. See
-# yolo_experiments/byol_probe.py for the arms that use them.
+# source_code/torchvision/byol_probe.py for the arms that use them.
 OBJECTIVE      = os.environ.get("OBJECTIVE", "byol").lower()        # byol | vicreg
 # ⚠ DEFAULT CHANGED 2026-07-28: eval → train. `eval` is the ~4-line deviation from
 # reference BYOL that the probe proved COLLAPSES the representation (arm A0: p_std
@@ -790,7 +700,7 @@ def save_resnet50_init(net, out_path: Path, meta: dict):
     """Persist the BYOL-adapted ResNet-50 trunk as a plain state_dict.
 
     NOT an Ultralytics checkpoint — this artifact feeds torchvision's RetinaNet via
-    `yolo_common/tv_detect.py`, which loads it into `model.backbone.body`. The keys
+    `source_code/torchvision/tv_detect.py`, which loads it into `model.backbone.body`. The keys
     are plain-resnet50 names (conv1/bn1/layer1..layer4), which is exactly what that
     body expects; the round-trip is 318/318 tensors with 0 missing and 0 unexpected.
     `fc.*` is absent by construction (the trunk has no classifier).
@@ -1218,10 +1128,10 @@ def main():
     if ARCH == "resnet50":
         print(f"  # next rung: BYOL → VinDr (supervised detection on VinDr-CXR)")
         print(f"  BACKBONE_WEIGHTS=weights/pretrain/{out_path.name} \\")
-        print(f"  python yolo_experiments/retinanet.py     # or the VinDr trainer once built")
+        print(f"  python source_code/torchvision/retinanet.py     # or the VinDr trainer once built")
     else:
         print(f"  MODEL=weights/pretrain/{out_path.name} \\")
-        print("  python yolo_experiments/exp11_byol_init.py --aug-level mosaic_mixup")
+        print("  python source_code/yolo/exp11_byol_init.py --aug-level mosaic_mixup")
 
 
 if __name__ == "__main__":

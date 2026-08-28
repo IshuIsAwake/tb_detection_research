@@ -19,21 +19,21 @@ WHY THIS EXISTS
     making TB-vs-sick discrimination WORSE. When the TBX rung lands, read BOTH the
     Active mAP50 and the matched-sensitivity / AUROC-vs-sick table, not mAP50 alone.
 
-SELF-CONTAINED, like the other kaggle/ scripts — `yolo_common` is not available on
+SELF-CONTAINED, like the other kaggle/ scripts — `source_code` is not available on
 Kaggle. The one exception is `vindr_pretrain`, which sits in this same directory and
 is import-safe (module level is only env reads + constants, no heavy imports, main
 guarded). We reuse its CSV discovery, image indexing and coordinate normalisation
 rather than copy-pasting them: that logic carries a hard-won halt-on-mismatch gate for
 the "CSV coords are not in this image's space" landmine.
 
-    ⚠ The train loop below is deliberately a lean twin of `yolo_common/tv_detect.train`.
-    It is NOT shared because tv_detect imports yolo_common (settings/splits/metrics),
+    ⚠ The train loop below is deliberately a lean twin of `source_code/torchvision/tv_detect.train`.
+    It is NOT shared because tv_detect imports source_code.common (settings/splits/metrics),
     which does not exist on Kaggle — the same reason vindr_pretrain.py is standalone.
     Keep the two in sync by hand if the recipe changes.
 
 OUTPUT
     `vindr_retinanet_<tag>.pt` holding the FULL detector state_dict with
-    format="torchvision_detector". The TBX side (yolo_common/tv_detect.py) takes the
+    format="torchvision_detector". The TBX side (source_code/torchvision/tv_detect.py) takes the
     **backbone = body + FPN** from it and rebuilds the heads for our 2 classes, since
     VinDr has 14. That transfers strictly more than the BYOL artifact did (which was
     the trunk only) — the FPN has now been trained to localise on CXR.
@@ -246,7 +246,7 @@ def collate(batch):
 def load_byol_backbone(model, path: str) -> dict:
     """Load a BYOL ResNet-50 trunk into backbone.body. HALTS on an unusable init.
 
-    Mirrors yolo_common/tv_detect.load_backbone_weights, and for the same reasons:
+    Mirrors source_code/torchvision/tv_detect.load_backbone_weights, and for the same reasons:
     each check corresponds to a failure that has already cost this project a run —
     an all-NaN backbone, a backbone byte-identical to its init because the encoder was
     frozen, and a silent strict=False load that matches nothing.
@@ -563,7 +563,7 @@ def main() -> None:
     print(f"\nDONE. best val_loss {best:.4f} @ ep{best_ep} → {OUT_DIR/f'{OUT_NAME}_best.pt'}")
     print("Download it, place at weights/pretrain/vindr_from_byol_best.pt, then the TBX rung:")
     print("  BACKBONE_WEIGHTS=weights/pretrain/vindr_from_byol_best.pt FREEZE_BN=1 \\")
-    print("  python yolo_experiments/retinanet.py --name retinanet_byolvindr_s0")
+    print("  python source_code/torchvision/retinanet.py --name retinanet_byolvindr_s0")
 
 
 if __name__ == "__main__":

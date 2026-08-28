@@ -1,35 +1,53 @@
-# Raw dataset — 7 GB, public download (see README). Never committed.
-# Leading slash = repo-root only, so it does NOT also ignore site/src/data/.
+# NOTE: '#' only starts a comment at the START of a line. Never put a comment
+# on the same line as a pattern — it becomes part of the pattern and matches
+# nothing.
+
+# ── Raw data — 7 GB, public download (see README). Never committed. ──────────
+# Leading slash = repo root only, so it does not also catch site/src/data/.
 /data/
+data_external/
 
-# Generated, rebuildable (converted labels, splits.json, materialised trees)
+# ── Generated, rebuildable. Safe to delete. ──────────────────────────────────
+# converted labels, splits.json, materialised trees
 yolo_datasets/
+# per-run outputs: weights, curves, metrics.json
+results/
+# table/figure exports from the notebooks
+outputs/
+# Ultralytics stray val/predict output
+runs/
+# downloaded and trained checkpoints
+weights/
+cp_exp/results/
+*.pt
 
-# Per-run experiment outputs (weights, curves, metrics)
-yolo_experiments/results/
-
-# Remote-training artifacts + upload bundles (large, rebuildable; numbers live in
-# RESULTS.md + the site). The kaggle/*.py scripts + README stay tracked.
+# ── Remote-training bundles (large, rebuildable) ─────────────────────────────
 colab/
 upload/
 kaggle/dataset/
-kaggle/dataset.zip
+*.zip
 
-# Pretrained weights — auto-downloaded by Ultralytics
-*.pt
+# ── Kept locally, deliberately not part of the public repo ───────────────────
+# The work is real; it just isn't what a visitor should land on.
+# thesis build scripts + figures — the .docx itself is at the repo root
+report/
+report_help/
+# CPU analysis scripts behind the headline numbers
+conclusion/
+# local Streamlit demo
+simple_gui/
+# the site lives on the `site` branch, which is what Pages deploys
+site/
+# the Pages workflow moved to the `site` branch too
+.github/
+docs/design_handoff_tb_site/
+docs/handoff_*.md
+docs/kaggle_launch.md
+docs/literature.md
 
-# Ultralytics stray val/predict outputs
-runs/
-
-# Python noise
+# ── Assistant / editor / Python noise ────────────────────────────────────────
+CLAUDE.md
+exp1_claude_code_prompt.md
+.claude/settings.local.json
 __pycache__/
 *.pyc
-
-# Local Claude settings
-.claude/settings.local.json
-
-# Claude Design export — data-component handoff artifacts (reference only)
-docs/design_handoff_tb_site/design-system/components/data/
-
-# external OOD datasets (Montgomery/Shenzhen readings+masks, re-downloadable)
-data_external/
