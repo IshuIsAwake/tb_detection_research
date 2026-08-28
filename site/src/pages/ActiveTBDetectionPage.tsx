@@ -8,7 +8,6 @@ import {
   Bullets,
   CardGrid,
   InfoCard,
-  KeyIdea,
   Bibliography,
   makeCite,
   type Source,
@@ -185,8 +184,8 @@ export function ActiveTBDetectionPage() {
                   resistant case.<Cite n={1} />
                 </>,
                 <>
-                  <strong>Downside:</strong> TB grows glacially — a culture takes 2–6 weeks, so doctors cannot wait for
-                  it before treating a strong suspicion.
+                  <strong>Downside:</strong> a culture takes 2–6 weeks, so doctors cannot wait for it before treating a
+                  strong suspicion.
                 </>,
               ]}
             />
@@ -214,12 +213,7 @@ export function ActiveTBDetectionPage() {
         </CardGrid>
       </ReadSection>
 
-      <ReadSection
-        id="why-cxr-first"
-        n={3}
-        title="Why the X-ray goes first"
-        lead="The chain is not about which test is best. It is about what you can afford to run on everybody."
-      >
+      <ReadSection id="why-cxr-first" n={3} title="Why the X-ray goes first">
         <Prose>
           Culture is the most accurate test and it is useless as a screen: nobody waits six weeks to find out whether a
           coughing patient is infectious. GeneXpert is fast and definitive and costs $15–20 a shot — run it on
@@ -237,13 +231,6 @@ export function ActiveTBDetectionPage() {
           Target Product Profile.<Cite n={3} /> Note that sensitivity is the binding constraint: missing a case is far
           worse than an unnecessary follow-up test, because a missed case keeps infecting people.
         </Callout>
-
-        <KeyIdea>
-          This is the design brief for the whole project. A screening detector should be sensitive first and precise
-          second — the expensive confirmatory test is right there to clean up the false alarms. Our own experiments
-          landed on exactly this: keep the detector positives-only and sensitive, and let a separate stage handle
-          specificity.
-        </KeyIdea>
       </ReadSection>
 
       <Bibliography sources={SOURCES} />

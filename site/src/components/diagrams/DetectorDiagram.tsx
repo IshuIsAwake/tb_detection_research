@@ -4,7 +4,7 @@ import { DiagramFrame, Block, Arrow, ArrowDefs } from "./primitives";
 type Which = "two" | "one";
 
 /**
- * One-stage vs two-stage detection — the choice this project actually made.
+ * One-stage vs two-stage detection.
  *
  * A tab rather than two static figures, because the two pipelines are the same
  * diagram with a different middle: showing them in the same frame makes the
@@ -19,7 +19,7 @@ export function DetectorDiagram() {
         {(
           [
             ["two", "Two-stage — Faster R-CNN"],
-            ["one", "One-stage — YOLO"],
+            ["one", "One-stage"],
           ] as [Which, string][]
         ).map(([k, label]) => (
           <button
@@ -58,7 +58,7 @@ export function DetectorDiagram() {
             : {
                 title: "One-stage: predict boxes and classes in one pass",
                 body:
-                  "The image is divided into a grid, and every cell regresses box coordinates and class probabilities simultaneously — detection as a single regression problem. No proposal step, so it is fast enough for real time. This is the family this project uses: YOLOv8n, and the reason the whole detector trains in 15 minutes on one consumer GPU.",
+                  "The image is divided into a grid, and every cell regresses box coordinates and class probabilities simultaneously — detection as a single regression problem. No proposal step at all, which is what makes it fast enough for real time and cheap enough to train on a single consumer GPU.",
               }
         }
       >
@@ -112,7 +112,7 @@ export function DetectorDiagram() {
               />
               <Arrow x1={452} y1={65} x2={478} y2={65} />
               <text x={358} y={112} textAnchor="middle" style={{ font: "600 9px var(--font-mono)", fill: "var(--viz-1)" }}>
-                one pass — fast, this project's choice
+                one pass — fast, less precise
               </text>
             </>
           )}

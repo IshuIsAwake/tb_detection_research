@@ -1,0 +1,170 @@
+Content Changes to be made in site: 
+
+Home Page 
+
+Para 1: Replace with the following. 
+
+Tuberculosis (TB) is a lung disease that spreads through the air. Despite being entirely curable, it killed 1.23 million people in 2024—the highest of any single infectious disease. Chest X-rays are a fast and affordable way to screen large populations, but they require a radiologist to read them. Because the countries with the most TB cases have the fewest radiologists, developing an AI to read these scans could be fast, cheap and scalable.
+
+Change "What this Research is about" -> "Research Objectives" 
+
+1. Benchmark existing architectures
+Evaluate all published approaches equally on the same data. We are testing YOLO first because it is cheap and quick to train, allowing us to test settings fast before moving on to slower models.
+
+2. Build and ship
+Take the best-performing model from the benchmark, train it fully, and deploy it.
+
+3. Possibly, our own architecture
+Worth attempting only if it beats the deployed model in accuracy, speed, or size. This part may not happen, and the first two are worth doing either way.
+
+Replace current ones with the above. 
+
+"What the site is" section: 
+The research write-up carried in more detail than a paper. It also helps me keep track of my progress and log any results. There are two parts - 
+
+Content: The content from which my paper will be written. 
+
+Research Log: The working record of all the experiments performed.
+
+The side bar message at the bottom is fine. I changed the "Literature Review" to content as it fel more apt - Literature rewview is only the first part, more parts will be added later. You can change the work from content to a more apt one if you feel to do so. 
+
+Now the About tb Page
+
+Remove the text under "About TB". Starting directly from What is TB is fine. 
+
+"An airborne bacterial infection with two very different forms:" <- Thats it, remove the rest. 
+
+
+"There are two forms of the infection, and the difference between them matters for both the patient and everyone around them." change to: "The two forms of the infaction their differences:" 
+
+"Two billion people carry it; ten million get sick; one million die. The whole clinical problem is finding the 10.7 million inside the 2 billion — which is a needle-in-haystack problem, which is a screening problem, which is why chest X-rays and this project exist." -> Just remove this box. Not required. (We will be removing almost all of these boxes later on) 
+
+
+"Sick non-TB lungs have real pathology that is not TB; our detector fires on them 2–3× more often than on healthy lungs." -> Remove "Our" and just put "Detectors fire 2-3x more often than healthy lungs" 
+
+
+"One number puts this in perspective. On this same benchmark, experienced radiologists reached only 68.7% accuracy against the gold standard.7 Any model claiming near-perfect accuracy on TB is either solving an easier problem than this one, or measuring itself badly." -> Change this to just: "On this same benchmark, experienced radiologists reached only 68.7% accuracy against the gold standard." And then brefily explain gold standard. Lets not make comments on other models. 
+
+
+Under key properties of tb: Remove "Three forces that make TB a fundamentally different problem from other chest pathology." 
+
+Under where tb happens: Remove "TB is not evenly distributed. It concentrates — and it concentrates exactly where radiologists are scarcest." 
+
+Now in the How is TB detected page: 
+
+
+Why dont we treat everyone section: 
+"Two billion people carry TB. Treating them all would be a catastrophe — here is why" (remove the word arithematic)
+
+Remove "and that does real harm" from the next para. 
+
+Remove the box "Because we cannot treat everyone, we must find the few. Screening is not a convenience — it is the only ethical option available, and its accuracy is the whole ballgame." 
+
+In the next section "Detecting latent TB" 
+
+Remove "No symptoms, no bacteria in the sputum. Both tests look for the immune system's memory instead."
+
+In detecting active TB remove "Now the bacteria are multiplying and shedding — so they can be found directly. The methods trade off cost, speed, and certainty."
+
+
+Now on to the Detecting Active TB Page 
+
+In the four methods section - in 3 (mycobaterial culture" - in downside just remove "TB grows Glacially" 
+
+Under "Why X-Rays goes first" 
+
+Remove "The chain is not about which test is best. It is about what you can afford to run on everybody."
+
+Also remove "This is the design brief for the whole project. A screening detector should be sensitive first and precise second — the expensive confirmatory test is right there to clean up the false alarms. Our own experiments landed on exactly this: keep the detector positives-only and sensitive, and let a separate stage handle specificity."
+
+
+Now we get into the "A history of TB CAD" 
+
+
+"How hard is it really?
+Not a rhetorical question. On the TBX11K benchmark this project trains on, experienced radiologists scored 68.7% accuracy against the gold standard.35 That number is the honest baseline for everything that follows." - remove including our own detector. 
+
+
+Remove the box: "1974 is the hinge. If human reading is too costly and too variable to screen at scale, then high-throughput triage only comes back if a machine can do the reading. The entire field is an answer to a gap the WHO created."
+
+in seventy years in one coloumn mremove: "The whole arc, before we walk through it. The highlighted moments are the times the field reversed itself."
+
+In the same box remove "Highlighted entries are pivots — moments the field changed its mind about what computers were for. Notice that there are three, and that the last one undoes the second."
+
+In the classical machine learning remove the box: 
+
+"Classical ML hit a ceiling that was not about compute. Hand-crafted features are bounded by the vocabulary of the humans who wrote them — you cannot measure a pattern you have not thought to name." 
+
+IN 6) The data catalyst remove "Algorithms are downstream of data. Nothing moved until the images became public." 
+
+In 7) Remove "Deep learning did not improve the classical pipeline. It deleted it." 
+
+Now in Deep Learning Architecture page:
+
+First para remove: "they are trying to show you a mechanism, not decorate the page."
+
+The convolutional network — where features stopped being hand-written -> Change to just CNN: Convolutional Neural Network. I also want an interable diagram of the convolution itself (how the kernel slides) 
+
+Then in 1) CNN remove: Everything below is a variation on this. If only one figure on this page lands, make it this one.
+
+Then at the bottom of the interactble diagram "Spatial resolution falls left to right while channel depth rises — the network trades knowing exactly where for knowing what. Hover any stage." -> from this remove "Hover over any stage" 
+
+
+2) "Residual Networks" just use this as the heading. 
+
+Remove "One connection, and networks went from ~20 layers to 150+. This project's detector backbone is built on it." 
+
+Also make an interactable diagram for vanishing gradients. 
+
+I also want a better and more in depth diagram of the residual block - its quite basic right now. It shouldnt be too complex to make others look bad but I think the explanation can be doen better. 
+
+Remove the box "Why this section is here
+YOLOv8's backbone is residual. Every gain this project has measured runs through that wire — so the skip connection is not background reading, it is a component of the thing on the Results page." 
+
+3) U-Net - Classifying every pixel <- change heading to this. 
+
+Remove "Not a classifier. A segmenter: one label per pixel, not one per image." and replace with "Image segmentation is the process of classifying every single pixel in an image. Instead of just detecting that an object is present, it maps out exactly where the object begins and ends by assigning each pixel to a specific category." You can add words to make the flow coherent. Modify the following diagram as needed. 
+
+Also I want a bigger and better diagram for U Net so the U is clearly visible. Dont make it too complex so that it doesnt look out of place. 
+
+Remove the box "A parked idea for this project
+Lung-segmentation masking is on our list of data-centric levers precisely because of the failure mode in the Results log: the detector fires on sick-but-not-TB lungs 2–3× more than on healthy ones. Masking away everything that is not lung is one way to attack that."
+
+4) Change the heading to "Object Detection" 
+
+Remove "Boxes, not scores. The difference between 'this X-ray has TB' and 'the TB is here'." 
+
+In One stage "remove the word yolo" Also remove wherever it mentions this project uses Yolo - this is false as we only strt with yolo. 
+
+Even below the diagram - remove any mentions of "Projects choice is yolo"  And dont mention Yolo - instead of single stage or one stage. 
+
+Remove the box "Our own detector is a YOLOv8n. It reaches Active mAP50 = 0.745 on a sealed test set — nowhere near the 99% accuracies in the table below, and not comparable to them either: those are binary image-level classification, this is lesion localisation on 799 training images."
+
+5) Just keep the heading as "Transformers" 
+
+Remove "A CNN filter sees its own neighbourhood. Attention sees everything at once, and that turns out to matter clinically."
+
+In the current diagram remove the words ", and why Swin and Mamba exist."
+
+I also want an architectural diagram of the transformer (not just attention) 
+
+6) Change the heading to SSM and Mambas 
+
+Remove "The newest family here, and the one with the most interesting result for this project specifically." And instead put "State Space Model is a type of AI model designed to process sequences of data (like text, audio, or video). It works by maintaining an internal memory (a "state") that continuously updates as it takes in new information, making it highly efficient at handling very long sequences of data.
+
+Remove the current diagram - visualizing linear vs quadratic is obvious, instead put a diagram of the architecture of mamba 
+
+
+
+7) In Hybrids and the edge remove "Two pressures the benchmark tables never show: not enough data, and not enough hardware." 
+
+Then remove the box "The regions with the highest TB burden frequently have no reliable internet for cloud inference. A lightweight net running offline on a battery-powered ultra-portable X-ray unit in a remote village is arguably worth more than a marginal AUC gain in a model that needs a datacentre."
+
+10) In the 10th section remove any mention of "Our Yolo" or "Our work" 
+
+And remove the last "And the one that matters the most" box. 
+
+
+
+
+

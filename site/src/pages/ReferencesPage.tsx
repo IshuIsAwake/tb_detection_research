@@ -17,8 +17,8 @@ export function ReferencesPage() {
     <Page>
       <PageHeader
         eyebrow="Home / References"
-        title="Literature review"
-        lead="A reference list, not the review itself — titles, links, and a one-line note on why each matters here. The papers build on each other; read them in dependency order, not by date. Tick papers off as you read."
+        title="Reading list"
+        lead="A reference list, not the write-up itself — titles, links, and a one-line note on why each matters here. The papers build on each other; read them in dependency order, not by date. Tick papers off as you read."
       />
 
       <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "var(--sp-7)", padding: "1rem 1.2rem", background: "var(--primary-tint)", border: "1px solid var(--primary-tint-2)", borderRadius: "var(--r)" }}>

@@ -9,7 +9,6 @@ import {
   Bullets,
   CardGrid,
   InfoCard,
-  KeyIdea,
   Bibliography,
   makeCite,
   type Source,
@@ -97,12 +96,12 @@ export function HowDetectedPage() {
         id="why-not-treat"
         n={1}
         title="Why don't we treat everyone?"
-        lead="Two billion people carry TB. Treating them all would be a catastrophe — here is the arithmetic."
+        lead="Two billion people carry TB. Treating them all would be a catastrophe — here is why."
       >
         <Prose>
           Roughly 2 billion people carry latent TB, but only 5–10% ever progress to active disease.<Cite n={7} />{" "}
           Treating the entire infected population would mean giving harsh drugs to about 1.8 billion people who would
-          never have fallen ill — and that does real harm.
+          never have fallen ill.
         </Prose>
         <CardGrid cols={2}>
           <InfoCard title="Hepatotoxicity (liver damage)">
@@ -130,19 +129,9 @@ export function HowDetectedPage() {
           immune systems are compromised (such as those living with HIV or organ-transplant recipients), or anyone
           recently in close contact with an active TB patient.<Cite n={2} />
         </Callout>
-
-        <KeyIdea>
-          Because we cannot treat everyone, we must find the few. Screening is not a convenience — it is the only
-          ethical option available, and its accuracy is the whole ballgame.
-        </KeyIdea>
       </ReadSection>
 
-      <ReadSection
-        id="latent"
-        n={2}
-        title="Detecting latent TB"
-        lead="No symptoms, no bacteria in the sputum. Both tests look for the immune system's memory instead."
-      >
+      <ReadSection id="latent" n={2} title="Detecting latent TB">
         <Prose>
           Latent TB hides — there are no symptoms and no bacteria in the sputum to find. Instead, both tests look for
           the immune system's <em>memory</em> of having fought TB.
@@ -175,12 +164,7 @@ export function HowDetectedPage() {
         </CardGrid>
       </ReadSection>
 
-      <ReadSection
-        id="active"
-        n={3}
-        title="Detecting active TB"
-        lead="Now the bacteria are multiplying and shedding — so they can be found directly. The methods trade off cost, speed, and certainty."
-      >
+      <ReadSection id="active" n={3} title="Detecting active TB">
         <Prose>
           Active TB can be found directly, because the bacteria are multiplying and shedding into the lungs and sputum.
           The methods trade off cost, speed, and certainty.

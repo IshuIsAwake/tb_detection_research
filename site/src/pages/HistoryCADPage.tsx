@@ -7,7 +7,6 @@ import {
   Bullets,
   CardGrid,
   InfoCard,
-  KeyIdea,
   Bibliography,
   makeCite,
   type Source,
@@ -178,7 +177,7 @@ export function HistoryCADPage() {
         <Callout kind="note" title="How hard is it really?">
           Not a rhetorical question. On the TBX11K benchmark this project trains on, experienced radiologists scored{" "}
           <strong>68.7% accuracy</strong> against the gold standard.<Cite n={35} /> That number is the honest baseline
-          for everything that follows — including our own detector.
+          for everything that follows.
         </Callout>
 
         <Prose style={{ marginBottom: 0 }}>
@@ -189,30 +188,10 @@ export function HistoryCADPage() {
           <strong>1974 the WHO formally recommended abandoning</strong> indiscriminate mass radiographic
           case-finding.<Cite n={2} />
         </Prose>
-
-        <KeyIdea>
-          1974 is the hinge. If human reading is too costly and too variable to screen at scale, then high-throughput
-          triage only comes back if a machine can do the reading. The entire field is an answer to a gap the WHO
-          created.
-        </KeyIdea>
       </ReadSection>
 
-      <ReadSection
-        id="timeline"
-        n={2}
-        title="Seventy years in one column"
-        lead="The whole arc, before we walk through it. The highlighted moments are the times the field reversed itself."
-      >
-        <Figure
-          n="4.1"
-          title="From burning sputum to autonomous AI screening"
-          caption={
-            <>
-              Highlighted entries are pivots — moments the field changed its mind about what computers were <em>for</em>.
-              Notice that there are three, and that the last one undoes the second.
-            </>
-          }
-        >
+      <ReadSection id="timeline" n={2} title="Seventy years in one column">
+        <Figure n="4.1" title="From burning sputum to autonomous AI screening">
           <Timeline eras={ERAS} />
         </Figure>
       </ReadSection>
@@ -342,19 +321,9 @@ export function HistoryCADPage() {
           outperforming mid-level clinical officers — but its specificity stayed measurably below expert thoracic
           radiologists.<Cite n={22} />
         </Prose>
-
-        <KeyIdea>
-          Classical ML hit a ceiling that was not about compute. Hand-crafted features are bounded by the vocabulary of
-          the humans who wrote them — you cannot measure a pattern you have not thought to name.
-        </KeyIdea>
       </ReadSection>
 
-      <ReadSection
-        id="data"
-        n={6}
-        title="The data catalyst"
-        lead="Algorithms are downstream of data. Nothing moved until the images became public."
-      >
+      <ReadSection id="data" n={6} title="The data catalyst">
         <Prose>
           Through the 1990s and 2000s, CAD was developed on small proprietary datasets held by individual
           hospitals.<Cite n={2} /> Nobody could benchmark anyone else's claims, verify accuracy, or rule out that a
@@ -409,12 +378,7 @@ export function HistoryCADPage() {
         </Prose>
       </ReadSection>
 
-      <ReadSection
-        id="watershed"
-        n={7}
-        title="The watershed: 2014–2017"
-        lead="Deep learning did not improve the classical pipeline. It deleted it."
-      >
+      <ReadSection id="watershed" n={7} title="The watershed: 2014–2017">
         <Prose>
           After ImageNet, the logic of CAD inverted.<Cite n={16} /> Instead of a human defining "compute the local
           binary pattern of this opacity", a deep CNN performs <strong>representation learning</strong>: raw pixels in,

@@ -128,8 +128,7 @@ export function AttentionDiagram() {
           >
             Every patch is compared with every other patch. That is{" "}
             <strong style={{ color: "var(--ink-2)" }}>36 × 36 = 1,296</strong> comparisons here — and it grows with the{" "}
-            <em>square</em> of the patch count, which is why full-resolution ViTs get expensive, and why Swin and Mamba
-            exist.
+            <em>square</em> of the patch count, which is why full-resolution ViTs get expensive.
           </p>
         </div>
       </div>

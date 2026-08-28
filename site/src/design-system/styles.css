@@ -215,39 +215,6 @@ a { color: inherit; }
 
 /* ── Contents rows (home) ──────────────────────────────────────────────── */
 
-.contents-row {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-  text-decoration: none;
-  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-}
-
-.contents-row:hover {
-  border-color: var(--primary-tint-2);
-  box-shadow: var(--shadow);
-}
-
-/* The label block takes the slack so the trailing arrow pins to the right edge
-   instead of trailing whatever the blurb's length happens to be. */
-.contents-row > span:nth-child(2) { flex: 1; }
-
-.contents-n {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: var(--w-semibold);
-  color: var(--primary);
-  background: var(--primary-tint);
-  border: 1px solid var(--primary-tint-2);
-  border-radius: var(--r-sm);
-  padding: 0.2rem 0.45rem;
-}
-
 /* ── Figure & X-ray controls ───────────────────────────────────────────── */
 
 .fig-toggle,

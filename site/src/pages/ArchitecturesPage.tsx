@@ -8,7 +8,6 @@ import {
   Bullets,
   CardGrid,
   InfoCard,
-  KeyIdea,
   Collapsible,
   Bibliography,
   makeCite,
@@ -16,11 +15,14 @@ import {
 } from "@/components/Reading";
 import { Figure, BarChart, DataTable } from "@/components/charts";
 import {
+  ConvolutionDiagram,
   CNNDiagram,
+  VanishingGradientDiagram,
   ResNetDiagram,
   UNetDiagram,
   DetectorDiagram,
   AttentionDiagram,
+  TransformerDiagram,
   MambaDiagram,
 } from "@/components/diagrams";
 import { ARCH_ROWS, FOUNDATION_DATASETS, type Family } from "@/data/architectures";
@@ -202,18 +204,12 @@ export function ArchitecturesPage() {
         lead={
           <>
             What each family of network actually does to a chest X-ray, why it was invented, and which one this project
-            uses. The diagrams are interactive — hover them; they are trying to show you a mechanism, not decorate the
-            page.
+            uses. The diagrams are interactive — hover them.
           </>
         }
       />
 
-      <ReadSection
-        id="cnn"
-        n={1}
-        title="The convolutional network — where features stopped being hand-written"
-        lead="Everything below is a variation on this. If only one figure on this page lands, make it this one."
-      >
+      <ReadSection id="cnn" n={1} title="CNN: Convolutional Neural Network">
         <Prose>
           A CNN is handed raw pixels and nothing else. A kernel slides across the image computing dot products, firing
           on local patterns; stack enough of these and the network builds its own hierarchy — edges, then textures,
@@ -223,8 +219,16 @@ export function ArchitecturesPage() {
 
         <Figure
           n="5.1"
+          title="The convolution itself — a kernel sliding over the image"
+          caption="The kernel is a small grid of weights. At each position it multiplies its weights against the pixels underneath and sums them into one output value, then steps across. The same weights are reused at every position — which is why a CNN can find an edge anywhere in the image having learnt it only once."
+        >
+          <ConvolutionDiagram />
+        </Figure>
+
+        <Figure
+          n="5.2"
           title="Hierarchical feature learning in a CNN"
-          caption="Spatial resolution falls left to right while channel depth rises — the network trades knowing exactly where for knowing what. Hover any stage."
+          caption="Spatial resolution falls left to right while channel depth rises — the network trades knowing exactly where for knowing what."
         >
           <CNNDiagram />
         </Figure>
@@ -246,17 +250,28 @@ export function ArchitecturesPage() {
         </Prose>
       </ReadSection>
 
-      <ReadSection
-        id="resnet"
-        n={2}
-        title="ResNet — the wire that made depth possible"
-        lead="One connection, and networks went from ~20 layers to 150+. This project's detector backbone is built on it."
-      >
+      <ReadSection id="resnet" n={2} title="Residual Networks">
         <Prose>
           Stacking layers should help, and past a point it didn't — deeper plain networks trained <em>worse</em>. The
           cause is the vanishing gradient: on the backward pass, gradients are multiplied through every layer, and
           repeated multiplication by small numbers drives them toward zero, so early layers stop learning.<Cite n={31} />
         </Prose>
+
+        <Figure
+          n="5.3"
+          title="The vanishing gradient — why depth used to hurt"
+          caption={
+            <>
+              Backpropagation multiplies a local gradient at every layer it passes through. Set that factor below 1 and
+              the signal decays geometrically on its way back; the layers nearest the input receive almost nothing and
+              effectively stop training. Push it above 1 and the opposite failure — exploding gradients — appears
+              instead. The usable band is narrow, and it gets narrower the deeper the network is.
+            </>
+          }
+        >
+          <VanishingGradientDiagram />
+        </Figure>
+
         <Prose>
           He et al.'s fix is almost embarrassingly small: add a wire that carries the input around the convolutions and
           adds it back.<Cite n={31} /> Instead of forcing the layers to produce the whole mapping H(x), let them
@@ -264,13 +279,15 @@ export function ArchitecturesPage() {
         </Prose>
 
         <Figure
-          n="5.2"
-          title="The residual block — hover the skip connection"
+          n="5.4"
+          title="Inside a residual block"
           caption={
             <>
-              The animation on the skip is the point: on the backward pass the gradient reaches earlier layers{" "}
-              <em>without</em> being multiplied through the convolutions. Adding depth can no longer make training
-              error worse, because a useless block can drive F(x) to zero and pass x straight through.
+              Every stage of the block is hoverable, forward pass and backward pass alike. The claim the diagram is
+              making is about the backward direction: the gradient arriving at the addition splits in two, and the copy
+              that takes the skip reaches the block's input without being multiplied by anything. Adding depth can
+              therefore no longer make training error worse — a block with nothing to contribute drives F(x) to zero
+              and passes x straight through.
             </>
           }
         >
@@ -293,30 +310,26 @@ export function ArchitecturesPage() {
           overfitting on small datasets.<Cite n={7} /> DenseNet-169 with an SVM head is the source of the 99.91%
           figure in the table below.<Cite n={7} />
         </Prose>
-
-        <Callout kind="note" title="Why this section is here">
-          YOLOv8's backbone is residual. Every gain this project has measured runs through that wire — so the skip
-          connection is not background reading, it is a component of the thing on the Results page.
-        </Callout>
       </ReadSection>
 
       <ReadSection
         id="unet"
         n={3}
-        title="U-Net — answering for every pixel"
-        lead="Not a classifier. A segmenter: one label per pixel, not one per image."
+        title="U-Net — Classifying every pixel"
+        lead="Image segmentation is the process of classifying every single pixel in an image."
       >
         <Prose>
-          Classification says "TB, 0.94". Segmentation draws the boundary. U-Net's shape follows from that demand: a
-          contracting encoder builds semantic understanding while destroying spatial precision, and an expanding
-          decoder upsamples back to full resolution — but the decoder alone cannot recover detail that pooling threw
-          away.<Cite n={34} /> The fix is skip connections again, this time copying high-resolution feature maps
-          laterally from encoder to decoder.<Cite n={34} />
+          Instead of just detecting that an object is present, segmentation maps out exactly where the object begins
+          and ends by assigning each pixel to a specific category. Classification says "TB, 0.94"; segmentation draws
+          the boundary. U-Net's shape follows from that demand: a contracting encoder builds semantic understanding
+          while destroying spatial precision, and an expanding decoder upsamples back to full resolution — but the
+          decoder alone cannot recover detail that pooling threw away.<Cite n={34} /> The fix is skip connections
+          again, this time copying high-resolution feature maps laterally from encoder to decoder.<Cite n={34} />
         </Prose>
 
         <Figure
-          n="5.3"
-          title="U-Net — hover the skip ladder"
+          n="5.5"
+          title="U-Net — down the encoder, across the skips, up the decoder"
           caption="Deep semantics from the bottleneck, sharp edges from the skips. The same 'carry information around the lossy part' trick as ResNet, used for a different job."
         >
           <UNetDiagram />
@@ -329,20 +342,9 @@ export function ArchitecturesPage() {
           and Shenzhen, modern implementations reach 96.35% accuracy, Jaccard 90.38%, Dice 94.88%.<Cite n={10} /> Put an
           Attention U-Net in front of a Swin classifier and reported diagnostic accuracy exceeds 99%.<Cite n={11} />
         </Prose>
-
-        <Callout kind="note" title="A parked idea for this project" style={{ marginTop: "var(--sp-5)" }}>
-          Lung-segmentation masking is on our list of data-centric levers precisely because of the failure mode in the
-          Results log: the detector fires on sick-but-not-TB lungs 2–3× more than on healthy ones. Masking away
-          everything that is not lung is one way to attack that.
-        </Callout>
       </ReadSection>
 
-      <ReadSection
-        id="detectors"
-        n={4}
-        title="Detectors — where this project lives"
-        lead="Boxes, not scores. The difference between 'this X-ray has TB' and 'the TB is here'."
-      >
+      <ReadSection id="detectors" n={4} title="Object Detection">
         <Prose>
           A classifier gives one number for the whole image. A detector outputs coordinates: a box drawn over the
           cavity. That matters for more than tidiness — it is what makes the output checkable. A radiologist can
@@ -351,7 +353,7 @@ export function ArchitecturesPage() {
         </Prose>
 
         <Figure
-          n="5.4"
+          n="5.6"
           title="Two-stage vs one-stage detection"
           caption="Switch between the tabs — the two pipelines are the same diagram with a different middle. The presence or absence of a proposal step is the entire architectural difference."
         >
@@ -371,7 +373,7 @@ export function ArchitecturesPage() {
               ]}
             />
           </InfoCard>
-          <InfoCard tone="primary" title="YOLO — one pass, and this project's choice">
+          <InfoCard tone="primary" title="One-stage — predict everything in a single pass">
             <Bullets
               items={[
                 "Detection framed as a single regression: box coordinates and class probabilities straight from the image grid.",
@@ -380,27 +382,16 @@ export function ArchitecturesPage() {
                   speed.<Cite n={13} />
                 </>,
                 <>
-                  Variants like <strong>YOLO-CXR</strong> add Selective Feature Fusion specifically to catch small,
-                  early lesions.<Cite n={13} />
+                  Chest-X-ray-specific variants add Selective Feature Fusion to the neck, specifically to catch small,
+                  early lesions that a single scale would miss.<Cite n={13} />
                 </>,
               ]}
             />
           </InfoCard>
         </CardGrid>
-
-        <KeyIdea>
-          Our own detector is a YOLOv8n. It reaches Active mAP50 = 0.745 on a sealed test set — nowhere near the 99%
-          accuracies in the table below, and not comparable to them either: those are binary image-level
-          classification, this is lesion localisation on 799 training images.
-        </KeyIdea>
       </ReadSection>
 
-      <ReadSection
-        id="transformers"
-        n={5}
-        title="Transformers — TB is a whole-lung disease"
-        lead="A CNN filter sees its own neighbourhood. Attention sees everything at once, and that turns out to matter clinically."
-      >
+      <ReadSection id="transformers" n={5} title="Transformers">
         <Prose>
           A Vision Transformer cuts the radiograph into patches, treats them like words in a sentence, and uses
           self-attention to compute how strongly every patch relates to every other patch — regardless of how far
@@ -415,7 +406,7 @@ export function ArchitecturesPage() {
         </Prose>
 
         <Figure
-          n="5.5"
+          n="5.7"
           title="Self-attention — hover a patch to see what it looks at"
           caption={
             <>
@@ -431,10 +422,30 @@ export function ArchitecturesPage() {
         <Prose>
           The mechanism is multi-head self-attention: patches are projected to queries, keys and values, and each
           output is a weighted sum of values where the weight comes from query–key compatibility, softmax(QKᵀ/√d
-          <sub>k</sub>)V.<Cite n={35} /> The catch is in the figure: every patch against every patch is quadratic in
-          patch count. <strong>Swin</strong> answers this by computing attention inside local windows that shift
-          between layers, restoring a CNN-like locality bias and making high-resolution medical images
-          affordable.<Cite n={38} />
+          <sub>k</sub>)V.<Cite n={35} /> Attention is only one component, though — it sits inside a repeated block
+          alongside a feed-forward network, residual connections and layer normalisation, and the whole stack is what
+          people mean by "a Transformer".
+        </Prose>
+
+        <Figure
+          n="5.8"
+          title="The Transformer encoder, end to end"
+          caption={
+            <>
+              A Vision Transformer is this stack applied to image patches. Note how much of it is not attention: the
+              per-patch feed-forward network holds most of the parameters, and the residual connections around both
+              sub-layers are the same wire from the ResNet section — without them a Transformer this deep would not
+              train either.
+            </>
+          }
+        >
+          <TransformerDiagram />
+        </Figure>
+
+        <Prose>
+          The catch is cost: every patch against every patch is quadratic in patch count. <strong>Swin</strong> answers
+          this by computing attention inside local windows that shift between layers, restoring a CNN-like locality
+          bias and making high-resolution medical images affordable.<Cite n={38} />
         </Prose>
         <Prose style={{ marginBottom: 0 }}>
           Reported results are extraordinary and mostly unverifiable: ViT with CLAHE preprocessing at 99.90% average
@@ -447,28 +458,29 @@ export function ArchitecturesPage() {
       <ReadSection
         id="mamba"
         n={6}
-        title="Mamba — global context without the quadratic bill"
-        lead="The newest family here, and the one with the most interesting result for this project specifically."
+        title="SSM and Mambas"
+        lead="A state space model processes sequences of data — text, audio, video, or an image read as a sequence of patches."
       >
         <Prose>
-          Mamba is a selective state space model. It keeps the ability to relate distant parts of an image but does it
-          in <strong>linear</strong> time, by treating the input as a sequence flowing through a hidden state governed
-          by continuous-time dynamics, discretised into a linear recurrence.<Cite n={36} /> The "selective" part is the
-          innovation: the state matrices are input-dependent, so the model dynamically decides what to keep and what
-          to discard — filtering out healthy tissue and scanner artefacts while holding pathology in
+          It works by maintaining an internal memory — a <em>state</em> — that continuously updates as it takes in new
+          information, which makes it highly efficient at handling very long sequences.<Cite n={36} /> Mamba is a{" "}
+          <strong>selective</strong> state space model: it keeps the ability to relate distant parts of an image but
+          does it in <strong>linear</strong> time rather than the quadratic time attention needs. The "selective" part
+          is the innovation — the state matrices are input-dependent, so the model dynamically decides what to keep and
+          what to discard, filtering out healthy tissue and scanner artefacts while holding pathology in
           memory.<Cite n={19} /> For 2D images, Vision Mamba scans the grid in multiple directions so no spatial
           context is lost, and a hardware-aware algorithm manages GPU SRAM/HBM traffic directly.<Cite n={19} />
         </Prose>
 
         <Figure
-          n="5.6"
-          title="Why linear beats quadratic — drag the slider"
+          n="5.9"
+          title="Inside a Mamba block"
           caption={
             <>
-              At short sequences the two are nearly identical and attention's global view is almost free. Grow the
-              sequence — which is what happens when you stop downsampling a chest X-ray — and they separate hard. This
-              is the whole argument for SSMs in medical imaging, and it is why Mamba reports ~80% less GPU memory than
-              an equivalent ViT at comparable accuracy.<Cite n={20} />
+              The block splits its input into two paths: one runs through the selective scan that carries the state,
+              the other becomes a gate that decides how much of that output survives. The three projections marked
+              input-dependent are what separate Mamba from a classical SSM — in an ordinary state space model those
+              matrices are fixed, so the model compresses every input the same way regardless of content.<Cite n={20} />
             </>
           }
         >
@@ -493,12 +505,7 @@ export function ArchitecturesPage() {
         </Prose>
       </ReadSection>
 
-      <ReadSection
-        id="hybrids"
-        n={7}
-        title="Hybrids and the edge"
-        lead="Two pressures the benchmark tables never show: not enough data, and not enough hardware."
-      >
+      <ReadSection id="hybrids" n={7} title="Hybrids and the edge">
         <CardGrid cols={2}>
           <InfoCard title="CNN–ViT hybrids — the data-efficiency fix">
             <Bullets
@@ -535,12 +542,6 @@ export function ArchitecturesPage() {
             />
           </InfoCard>
         </CardGrid>
-
-        <KeyIdea>
-          The regions with the highest TB burden frequently have no reliable internet for cloud inference. A
-          lightweight net running offline on a battery-powered ultra-portable X-ray unit in a remote village is
-          arguably worth more than a marginal AUC gain in a model that needs a datacentre.
-        </KeyIdea>
       </ReadSection>
 
       <ReadSection
@@ -571,7 +572,7 @@ export function ArchitecturesPage() {
         </div>
 
         <Figure
-          n="5.7"
+          n="5.10"
           title="The gap between a benchmark number and a verified one"
           caption={
             <>
@@ -662,43 +663,35 @@ export function ArchitecturesPage() {
       <ReadSection
         id="takeaways"
         n={10}
-        title="Where this leaves our own work"
-        lead="Five things this survey changes about how we read our own numbers."
+        title="What the survey establishes"
+        lead="Four patterns that hold across every family above."
       >
         <CardGrid cols={2}>
           <InfoCard tone="primary" title="Local → global is the through-line">
             <Prose style={{ margin: 0, fontSize: "var(--text-sm)" }}>
               CNN → ViT → Mamba is one argument repeated: TB is a whole-lung disease, and models that can relate
-              distant regions do better on it. Our YOLOv8n is firmly on the local end of that line.<Cite n={19} />
+              distant regions do better on it.<Cite n={19} />
             </Prose>
           </InfoCard>
-          <InfoCard tone="primary" title="Our Obsolete class is a known-hard problem">
+          <InfoCard tone="primary" title="Active vs obsolete is a known-hard problem">
             <Prose style={{ margin: 0, fontSize: "var(--text-sm)" }}>
-              Active vs inactive defeats CNNs in the literature too. Our ~0.20 Obsolete AP is consistent with that —
-              it is the field's open problem, not obviously our bug.<Cite n={18} />
+              Separating active disease from healed scarring defeats CNNs across the literature. It is the field's open
+              problem, and global context is what has moved it so far.<Cite n={18} />
             </Prose>
           </InfoCard>
           <InfoCard tone="primary" title="Segmentation-first is a real lever">
             <Prose style={{ margin: 0, fontSize: "var(--text-sm)" }}>
-              U-Net masking is standard practice precisely to stop models firing on non-lung structure — our
-              highest-value parked idea, aimed straight at the sick-lung false alarms.<Cite n={3} />
+              U-Net masking is standard practice precisely to stop models firing on non-lung structure — pacemakers,
+              hardware, the cardiac silhouette, rib margins.<Cite n={3} />
             </Prose>
           </InfoCard>
-          <InfoCard tone="primary" title="Two-stage is the field's answer too">
+          <InfoCard tone="primary" title="Deployed systems are staged">
             <Prose style={{ margin: 0, fontSize: "var(--text-sm)" }}>
-              Commercial systems screen with a scorer and localise separately. Our classifier → detector plan is the
-              same shape, arrived at independently from our own exp2 result.<Cite n={27} />
+              Commercial systems screen with a scorer and localise separately, rather than asking one model to do
+              both.<Cite n={27} />
             </Prose>
           </InfoCard>
         </CardGrid>
-
-        <Callout kind="landmine" title="And the one that matters most" style={{ marginTop: "var(--sp-5)" }}>
-          A field where the published numbers cluster at 99%+ while radiologists score 68.7% on an open
-          benchmark<Cite n={30} /> is a field with a measurement problem, not a solved one. That is why this project
-          decides on a sealed test set, reports multi-seed bands rather than best runs, and keeps a public list of its
-          own retractions. Our 0.745 is a smaller number than almost everything on this page — and we can tell you
-          exactly what it means.
-        </Callout>
       </ReadSection>
 
       <Bibliography sources={SOURCES} />

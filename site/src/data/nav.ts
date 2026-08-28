@@ -24,7 +24,9 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "review",
-    label: "Literature review",
+    // "Content", not "Literature review": the review is only the first part of
+    // what will live under this group — more sections get added later.
+    label: "Content",
     pages: [
       {
         path: "/about-tb",

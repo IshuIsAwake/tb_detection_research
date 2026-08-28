@@ -7,7 +7,6 @@ import {
   Bullets,
   CardGrid,
   InfoCard,
-  KeyIdea,
   Collapsible,
   Bibliography,
   makeCite,
@@ -71,17 +70,13 @@ function TableRow({ head, children, first }: { head: string; children: React.Rea
 export function AboutTBPage() {
   return (
     <ReviewPage path="/about-tb">
-      <ReviewHeader
-        n={1}
-        title="About TB"
-        lead="Tuberculosis is the world's deadliest single infectious agent, it is curable, and it kills over a million people a year anyway. That gap — between curable and killing — is what this whole project is aimed at."
-      />
+      <ReviewHeader n={1} title="About TB" />
 
       <ReadSection
         id="what-is-tb"
         n={1}
         title="What is TB?"
-        lead="An airborne bacterial infection with two very different forms — and the difference matters for the patient and for everyone near them."
+        lead="An airborne bacterial infection with two very different forms:"
       >
         <Prose>
           Tuberculosis (TB) is an infectious disease caused by the bacterium <em>Mycobacterium tuberculosis</em>. It
@@ -90,10 +85,7 @@ export function AboutTBPage() {
           coughs, sneezes, or spits, they expel bacteria that others can inhale — and breathing in just a few germs is
           enough to become infected.<Cite n={2} />
         </Prose>
-        <Prose style={{ margin: "0 0 var(--sp-5)" }}>
-          There are two forms of the infection, and the difference between them matters for both the patient and
-          everyone around them.
-        </Prose>
+        <Prose style={{ margin: "0 0 var(--sp-5)" }}>The two forms of the infection and their differences:</Prose>
         <CardGrid cols={2}>
           <InfoCard tone="danger" title="Active TB">
             <Bullets
@@ -180,12 +172,6 @@ export function AboutTBPage() {
             ]}
           />
         </Figure>
-
-        <KeyIdea>
-          Two billion people carry it; ten million get sick; one million die. The whole clinical problem is finding the
-          10.7 million inside the 2 billion — which is a needle-in-haystack problem, which is a screening problem, which
-          is why chest X-rays and this project exist.
-        </KeyIdea>
       </ReadSection>
 
       <ReadSection
@@ -220,8 +206,8 @@ export function AboutTBPage() {
             <>
               These are the confusions that make TB detection hard. <strong>Obsolete TB</strong> is healed scarring — a
               cured patient who needs no treatment, whose tissue nonetheless looks like disease. <strong>Sick non-TB</strong>{" "}
-              lungs have real pathology that is not TB; our detector fires on them 2–3× more often than on healthy
-              lungs. And <strong>healthy</strong> lungs are the overwhelming majority of any screening queue, so even a
+              lungs have real pathology that is not TB; detectors fire on them 2–3× more often than on healthy lungs.
+              And <strong>healthy</strong> lungs are the overwhelming majority of any screening queue, so even a
               tiny false-alarm rate produces a flood of unnecessary confirmatory tests.
             </>
           }
@@ -235,18 +221,15 @@ export function AboutTBPage() {
         </Figure>
 
         <Prose style={{ marginBottom: 0 }}>
-          One number puts this in perspective. On this same benchmark, experienced radiologists reached only{" "}
-          <strong>68.7% accuracy</strong> against the gold standard.<Cite n={7} /> Any model claiming near-perfect
-          accuracy on TB is either solving an easier problem than this one, or measuring itself badly.
+          On this same benchmark, experienced radiologists reached only <strong>68.7% accuracy</strong> against the
+          gold standard.<Cite n={7} /> The <em>gold standard</em> is the confirmed diagnosis a reading is graded
+          against — for TB, microbiological proof, usually a sputum culture in which the bacteria are grown from the
+          patient's own sample. It is slow and expensive, which is why it is used to establish the truth after the
+          fact rather than to screen.
         </Prose>
       </ReadSection>
 
-      <ReadSection
-        id="properties"
-        n={4}
-        title="Key properties of TB"
-        lead="Three forces that make TB a fundamentally different problem from other chest pathology."
-      >
+      <ReadSection id="properties" n={4} title="Key properties of TB">
         <CardGrid cols={3}>
           <InfoCard title="Drug resistance">
             <Bullets
@@ -291,12 +274,7 @@ export function AboutTBPage() {
         </CardGrid>
       </ReadSection>
 
-      <ReadSection
-        id="geography"
-        n={5}
-        title="Where TB happens"
-        lead="TB is not evenly distributed. It concentrates — and it concentrates exactly where radiologists are scarcest."
-      >
+      <ReadSection id="geography" n={5} title="Where TB happens">
         <Figure
           n="1.4"
           title="New TB cases by WHO region, 2024"

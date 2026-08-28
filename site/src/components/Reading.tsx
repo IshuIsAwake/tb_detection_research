@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/Icon";
 import { REVIEW_PAGES, reviewNeighbours, type NavPage } from "@/data/nav";
 
@@ -262,7 +262,7 @@ export function ReviewHeader({
           fontWeight: "var(--w-semibold)",
         }}
       >
-        Section {n} of {REVIEW_PAGES.length} · Literature review
+        Section {n} of {REVIEW_PAGES.length} · Content
       </div>
       <h1
         style={{
@@ -394,52 +394,10 @@ export function Pager({ path }: { path: string }) {
             textAlign: "center",
           }}
         >
-          End of the literature review — the research log picks up from here.
+          End of the content — the research log picks up from here.
         </div>
       )}
     </nav>
-  );
-}
-
-// ─── Contents list (home page) ────────────────────────────────────────────────
-
-export function ContentsList() {
-  return (
-    <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--sp-2)" }}>
-      {REVIEW_PAGES.map((r) => (
-        <li key={r.path}>
-          <Link to={r.path} className="contents-row">
-            <span className="contents-n">{String(r.n).padStart(2, "0")}</span>
-            <span style={{ minWidth: 0 }}>
-              <span
-                style={{
-                  display: "block",
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "1.05rem",
-                  fontWeight: "var(--w-semibold)",
-                  color: "var(--ink)",
-                }}
-              >
-                {r.label}
-              </span>
-              <span
-                style={{
-                  display: "block",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "var(--text-sm)",
-                  color: "var(--ink-3)",
-                  lineHeight: "var(--lh-snug)",
-                  marginTop: "0.2rem",
-                }}
-              >
-                {r.blurb}
-              </span>
-            </span>
-            <Icon name="arrow-right" size="1rem" style={{ opacity: 0.4, flexShrink: 0 }} />
-          </Link>
-        </li>
-      ))}
-    </ol>
   );
 }
 

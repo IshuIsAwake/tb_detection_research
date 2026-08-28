@@ -105,53 +105,25 @@ function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
         minWidth: 0,
       }}
     >
+      {/* No "TB" chip: the name starts with it, and at 274px the chip's ~40px is
+          the difference between the name fitting and being ellipsised. nowrap
+          against a fixed width is a clipping hazard — keep the overflow guard so
+          the name can never paint through the collapse button. */}
       <span
         style={{
-          flexShrink: 0,
-          width: "30px",
-          height: "30px",
-          borderRadius: "var(--r-sm)",
-          background: "var(--primary)",
-          color: "var(--on-primary)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "var(--font-mono)",
-          fontWeight: "var(--w-bold)",
-          fontSize: "0.8rem",
-          letterSpacing: "-0.04em",
+          minWidth: 0,
+          fontFamily: "var(--font-serif)",
+          fontWeight: "var(--w-semibold)",
+          fontSize: "1.02rem",
+          letterSpacing: "var(--ls-tight)",
+          color: "var(--ink)",
+          lineHeight: 1.2,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
         }}
       >
-        TB
-      </span>
-      <span style={{ minWidth: 0 }}>
-        <span
-          style={{
-            display: "block",
-            fontFamily: "var(--font-serif)",
-            fontWeight: "var(--w-semibold)",
-            fontSize: "1.02rem",
-            letterSpacing: "var(--ls-tight)",
-            color: "var(--ink)",
-            lineHeight: 1.2,
-            whiteSpace: "nowrap",
-          }}
-        >
-          TB Detection
-        </span>
-        <span
-          style={{
-            display: "block",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.62rem",
-            textTransform: "uppercase",
-            letterSpacing: "var(--ls-label)",
-            color: "var(--ink-3)",
-            whiteSpace: "nowrap",
-          }}
-        >
-          Living research paper
-        </span>
+        TB Detection Research
       </span>
     </button>
   );
@@ -258,6 +230,22 @@ export function Sidebar({
 
       {/* Outline */}
       <nav aria-label="Contents" style={{ flex: 1, overflowY: "auto", padding: "0.7rem 0.6rem 1rem" }}>
+        {/* `end` is required: without it "/" is a prefix of every route and Home
+            would render active on every page. */}
+        <ul style={{ listStyle: "none", margin: "0 0 1.1rem", padding: 0 }}>
+          <li>
+            <NavLink
+              to="/"
+              end
+              onClick={() => mobile && setOpen(false)}
+              className={({ isActive }) => "outline-link" + (isActive ? " active" : "")}
+            >
+              <Icon name="home" size="0.92rem" style={{ opacity: 0.75, flexShrink: 0 }} />
+              <span style={{ minWidth: 0 }}>Home</span>
+            </NavLink>
+          </li>
+        </ul>
+
         {NAV_GROUPS.map((g) => (
           <div key={g.id} style={{ marginBottom: "1.1rem" }}>
             <div
